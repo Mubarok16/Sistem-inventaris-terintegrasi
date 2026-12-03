@@ -81,7 +81,7 @@
                     <div class="flex flex-col sm:flex-row gap-4 pt-2">
                         <!-- Quantity -->
                         <div class="flex items-center border border-gray-200 rounded-lg h-12 w-32 bg-white"
-                            x-data="{ qty: 0 }">
+                            x-data="{ qty: 1 }">
                             <button type="button"
                                 class="w-10 h-full flex items-center justify-center text-gray-500 hover:text-primary"
                                 @click="qty = Math.max(0, qty - 1)" :disabled="qty <= 0">
