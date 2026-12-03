@@ -77,6 +77,18 @@
                         <a href="" class="text-gray-400! no-underline! font-medium">Pengajuan-Perawatan-Barang</a>
                     </div>
                     @include('components.admin.contentFormPengajuanPerawatan')
+                @elseif ($halaman === 'contentDataBarang' || $halaman === 'contentDataRuangan')
+                    <h4>{{ $halaman === 'contentDataBarang' ? 'Data Barang' : 'Data Ruangan' }}</h4>
+                    <div class="mb-3">
+                        <a href="{{ route('dashboard-kaprodi') }}" class="text-gray-400! no-underline!">Dashboard</a>
+                        <span class="text-gray-500">/</span>
+                        <span class="text-gray-500">{{ $halaman === 'contentDataBarang' ? 'Data Barang' : 'Data Ruangan' }}</span>
+                    </div>
+                    @if ($halaman === 'contentDataBarang')
+                        @include('components.kaprodi.contentDataBarang')
+                    @else
+                        @include('components.kaprodi.contentDataRuangan')
+                    @endif
                 @elseif ($halaman === 'contentProfile')
                     <h4>Profile User</h4>
                     <div>

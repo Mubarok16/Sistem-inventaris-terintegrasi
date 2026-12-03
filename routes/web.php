@@ -6,6 +6,7 @@ use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\PublicAgendaController;
 use App\Http\Controllers\CreateAkun;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KaprodiInventarisController;
 use App\Http\Controllers\DashboardControllerPimpinan;
 use App\Http\Controllers\EditAkun;
 use App\Http\Controllers\HapusAkun;
@@ -168,18 +169,18 @@ Route::middleware(['auth', 'hak_akses:admin,pimpinan,kaprodi'])->group(function 
     Route::get('/dashboard/admin/pengelolaan-user/filter-status', [PengelolaanUserController::class, 'filterStatus'])->name('filter-status-user');
 
     // pengelolaan ruangan ====================================================================================================================
-    Route::post('admin/tambah-tipe-ruangan', [PengelolaanRuangan::class, 'simpanTipeRuangan'])->name('addTipeRuangan');
-    Route::post('/admin/edit-tipe-ruangan/{id}', [PengelolaanRuangan::class, 'editTipeRuangan'])->name('edit-tipe-ruangan');
-    Route::post('/admin/delete-tipe-ruangan/{id}', [PengelolaanRuangan::class, 'hapusTipeRuangan'])->name('delete-tipe-ruangan');
-    Route::post('/admin/tambah-ruangan', [PengelolaanRuangan::class, 'tambahRuangan'])->name('addRuangan');
+    Route::post('admin/tambah-tipe-ruangan', [PengelolaanRuangan::class, 'simpanTipeRuangan'])->middleware('hak_akses:admin')->name('addTipeRuangan');
+    Route::post('/admin/edit-tipe-ruangan/{id}', [PengelolaanRuangan::class, 'editTipeRuangan'])->middleware('hak_akses:admin')->name('edit-tipe-ruangan');
+    Route::post('/admin/delete-tipe-ruangan/{id}', [PengelolaanRuangan::class, 'hapusTipeRuangan'])->middleware('hak_akses:admin')->name('delete-tipe-ruangan');
+    Route::post('/admin/tambah-ruangan', [PengelolaanRuangan::class, 'tambahRuangan'])->middleware('hak_akses:admin')->name('addRuangan');
     Route::post('/admin/cari-data-ruang/', [PengelolaanRuangan::class, 'caridataruang'])->name('cari-data-ruang');
 
-    Route::post('/admin/delete-ruangan/{id}', [PengelolaanRuangan::class, 'hapusRuangan'])->name('admin-delete-ruangan');
+    Route::post('/admin/delete-ruangan/{id}', [PengelolaanRuangan::class, 'hapusRuangan'])->middleware('hak_akses:admin')->name('admin-delete-ruangan');
     Route::get('/admin/data-ruangan/edit/{id}', [PengelolaanRuangan::class, 'DetailRuangan'])->name('edit-ruangan');
-    Route::post('/edit-ruangan-informasi-dasar', [PengelolaanRuangan::class, 'editRuanganInfoDasar'])->name('edit-ruangan-informasi-dasar');
-    Route::post('/edit-ruangan-kondisi', [PengelolaanRuangan::class, 'editRuanganKondisi'])->name('edit-ruangan-kondisi');
-    Route::post('/edit-ruangan-visibility', [PengelolaanRuangan::class, 'editRuanganVisibility'])->name('edit-ruangan-visibility');
-    Route::post('/edit-ruangan-pindah-barang', [PengelolaanRuangan::class, 'editRuanganPindahBarang'])->name('edit-ruangan-pindah-barang');
+    Route::post('/edit-ruangan-informasi-dasar', [PengelolaanRuangan::class, 'editRuanganInfoDasar'])->middleware('hak_akses:admin')->name('edit-ruangan-informasi-dasar');
+    Route::post('/edit-ruangan-kondisi', [PengelolaanRuangan::class, 'editRuanganKondisi'])->middleware('hak_akses:admin')->name('edit-ruangan-kondisi');
+    Route::post('/edit-ruangan-visibility', [PengelolaanRuangan::class, 'editRuanganVisibility'])->middleware('hak_akses:admin')->name('edit-ruangan-visibility');
+    Route::post('/edit-ruangan-pindah-barang', [PengelolaanRuangan::class, 'editRuanganPindahBarang'])->middleware('hak_akses:admin')->name('edit-ruangan-pindah-barang');
 
 
     // pengelolaan barang ======================================================================================================================
@@ -187,12 +188,12 @@ Route::middleware(['auth', 'hak_akses:admin,pimpinan,kaprodi'])->group(function 
     // Route::post('/admin/edit-tipe-barang/{id}', [PengelolaanBarang::class, 'editTipeBarang']);
     // Route::delete('/admin/delete-tipe-barang/{id}', [PengelolaanBarang::class, 'hapusTipeBarang']);
     Route::post('/admin/cari-data-barang/', [PengelolaanBarang::class, 'caridatabarang'])->name('cari-data-barang');
-    Route::post('/admin/tambah-barang', [PengelolaanBarang::class, 'tambahBarang'])->name('addBarang');
-    Route::delete('/admin/delete-barang/{id}', [PengelolaanBarang::class, 'hapusBarang'])->name('delete-barang');
+    Route::post('/admin/tambah-barang', [PengelolaanBarang::class, 'tambahBarang'])->middleware('hak_akses:admin')->name('addBarang');
+    Route::delete('/admin/delete-barang/{id}', [PengelolaanBarang::class, 'hapusBarang'])->middleware('hak_akses:admin')->name('delete-barang');
     Route::get('/admin/data-barang/edit/{id}', [PengelolaanBarang::class, 'haleditBarang'])->name('edit-barang');
-    Route::post('/edit-barang-informasi-dasar', [PengelolaanBarang::class, 'editBarangInfoDasar'])->name('edit-barang-informasi-dasar');
-    Route::post('/edit-barang-kondisi', [PengelolaanBarang::class, 'editBarangKondisi'])->name('edit-barang-kondisi');
-    Route::post('/edit-barang-visibility', [PengelolaanBarang::class, 'editBarangVisibility'])->name('edit-barang-visibility');
+    Route::post('/edit-barang-informasi-dasar', [PengelolaanBarang::class, 'editBarangInfoDasar'])->middleware('hak_akses:admin')->name('edit-barang-informasi-dasar');
+    Route::post('/edit-barang-kondisi', [PengelolaanBarang::class, 'editBarangKondisi'])->middleware('hak_akses:admin')->name('edit-barang-kondisi');
+    Route::post('/edit-barang-visibility', [PengelolaanBarang::class, 'editBarangVisibility'])->middleware('hak_akses:admin')->name('edit-barang-visibility');
 
 
     // pengelolaan peminjaman ==================================================================================================================
@@ -312,6 +313,8 @@ Route::middleware(['auth', 'hak_akses:admin,pimpinan,kaprodi'])->group(function 
 
     // ---------------------------------------------------kaprodi---------------------------------------------
     // dashboard kaprodi
+    Route::get('/dashboard/kaprodi/data-barang', [KaprodiInventarisController::class, 'barang'])->middleware('hak_akses:kaprodi')->name('data-barang-kaprodi');
+    Route::get('/dashboard/kaprodi/data-ruangan', [KaprodiInventarisController::class, 'ruangan'])->middleware('hak_akses:kaprodi')->name('data-ruangan-kaprodi');
     Route::get('/dashboard/kaprodi', [DashboardController::class, 'Dashboardkaprodi'])->name('dashboard-kaprodi');
     // pengadaan barang
     Route::get('/dashboard/kaprodi/pengadaan-barang', [DashboardController::class, 'KprodiPengadaanBarang'])->name('pengadaan-barang-kaprodi');
