@@ -16,6 +16,18 @@
     <div class="sidebar-heading">
         Features
     </div>
+    <li class="nav-item {{ $halaman === 'contentDataBarang' ? 'bg-gray-200' : '' }}">
+        <a class="nav-link" href="{{ route('data-barang-kaprodi') }}">
+            <i class="fas fa-fw fa-boxes"></i>
+            <span>Data Barang</span>
+        </a>
+    </li>
+    <li class="nav-item {{ $halaman === 'contentDataRuangan' ? 'bg-gray-200' : '' }}">
+        <a class="nav-link" href="{{ route('data-ruangan-kaprodi') }}">
+            <i class="fas fa-fw fa-door-open"></i>
+            <span>Data Ruangan</span>
+        </a>
+    </li>
     <li class="nav-item {{ $halaman === 'contentPengadaanBarang' ? 'bg-gray-200' : '' }}">
         <a class="nav-link" href="{{ route('pengadaan-barang-kaprodi') }}">
             <i class="fas fa-fw fa-truck-loading"></i>
