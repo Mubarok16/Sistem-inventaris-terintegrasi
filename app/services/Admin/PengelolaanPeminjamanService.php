@@ -257,7 +257,7 @@ class PengelolaanPeminjamanService
                 ->leftJoin('peminjaman', 'usage_rooms.kode_peminjaman', '=', 'peminjaman.kode_peminjaman')
                 ->leftJoin('rooms', 'usage_rooms.id_room', '=', 'rooms.id_room')
                 ->where('usage_rooms.id_room', $room->id_room)
-                ->whereNotIn('usage_rooms.status_usage_room', ['selesai', 'diajukan', 'ditolak', 'dibatalkan'])
+                ->whereNotIn('usage_rooms.status_usage_room', ['selesai', 'ditolak', 'dibatalkan'])
                 ->where(function ($q) use ($kode) {
                     $q->where(function ($x) use ($kode) {
                         // Jika itu peminjaman, kodenya tidak boleh sama dengan $kode
