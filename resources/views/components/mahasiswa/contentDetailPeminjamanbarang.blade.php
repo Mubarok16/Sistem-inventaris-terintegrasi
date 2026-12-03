@@ -84,7 +84,7 @@
                             x-data="{ qty: 1 }">
                             <button type="button"
                                 class="w-10 h-full flex items-center justify-center text-gray-500 hover:text-primary"
-                                @click="qty = Math.max(0, qty - 1)" :disabled="qty <= 0">
+                                @click="qty = Math.max(0, qty - 1)" :disabled="qty <= 1">
                                 <span class="material-symbols-outlined text-[18px]"></span>
                                 &minus;
                             </button>
