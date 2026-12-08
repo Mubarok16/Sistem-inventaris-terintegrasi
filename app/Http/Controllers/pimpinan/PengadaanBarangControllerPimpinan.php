@@ -71,7 +71,7 @@ class PengadaanBarangControllerPimpinan extends Controller
 
             return redirect()->back()->with('succes', 'Tidak ada perubahan data.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan sistem, silakan coba lagi.' . $e);
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan sistem, silakan coba lagi.'));
         }
 
 
@@ -98,7 +98,7 @@ class PengadaanBarangControllerPimpinan extends Controller
 
             return redirect()->back()->with('succes', 'Tidak ada perubahan data.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan sistem, silakan coba lagi.' . $e);
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan sistem, silakan coba lagi.'));
         }
 
 
@@ -174,7 +174,7 @@ class PengadaanBarangControllerPimpinan extends Controller
 
             return redirect()->back()->with('succes', 'Tidak ada perubahan data.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan sistem, silakan coba lagi.' . $e);
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan sistem, silakan coba lagi.'));
         }
     }
 
@@ -237,7 +237,7 @@ class PengadaanBarangControllerPimpinan extends Controller
             return redirect()->back()->with('succes', 'Pengajuan perawatan ditolak. Stok kerusakan pengembalian tetap tidak tersedia.');
         } catch (\Throwable $e) {
             report($e);
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat menolak pengajuan perawatan.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat menolak pengajuan perawatan.'));
         }
     }
 }

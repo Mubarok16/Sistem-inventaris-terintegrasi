@@ -274,7 +274,7 @@ class pengelolaanAgenda extends Controller
 
             return redirect()->route('dashboard-admin-agenda')->with('success', 'Data Agenda Berhasil Diimport!');
         } catch (\Throwable $th) {
-            return back()->with('gagal', 'Data Agenda gagal Diimport! pastikan nama runangan ada di dalam database');
+            return back()->with('form_failure', \App\Support\FormFailure::message($th, 'Data Agenda gagal Diimport! pastikan nama runangan ada di dalam database'));
         }
     }
 
@@ -787,7 +787,7 @@ class pengelolaanAgenda extends Controller
         if ($itemcek > 0) {
             if ($request->qty_usage < 1) {
                 return redirect()->back()->with('gagal', 'pastikan qty barang yang ingin digunakan tidak 0');
-            } elseif ($request->qty_usage > $request->qty_item) {
+            } elseif ($request->qty_usage > DB::table('items')->where('id_item', $request->id_item_room)->value('qty_item')) {
                 return redirect()->back()->with('gagal', 'qty barang yang anda masukkan melebihi stok yang ada!');
             }
         }
@@ -1132,7 +1132,7 @@ class pengelolaanAgenda extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
             report($e);
-            return redirect()->back()->with('gagal', 'Agenda gagal diperbarui. Silakan coba kembali.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Agenda gagal diperbarui. Silakan coba kembali.'));
         }
     }
 
@@ -1210,7 +1210,7 @@ class pengelolaanAgenda extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            return redirect()->back()->with('gagal', 'Agenda gagal dibatalkan. Silakan coba kembali.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Agenda gagal dibatalkan. Silakan coba kembali.'));
         }
     }
 
@@ -1293,7 +1293,7 @@ class pengelolaanAgenda extends Controller
                 );
         } catch (\Throwable $e) {
             DB::rollBack();
-            return redirect()->back()->with('gagal', 'Penggunaan pada tanggal ini gagal dibatalkan. Silakan coba kembali.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Penggunaan pada tanggal ini gagal dibatalkan. Silakan coba kembali.'));
         }
     }
 
@@ -1323,7 +1323,7 @@ class pengelolaanAgenda extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            return redirect()->back()->with('gagal', 'Agenda gagal dihapus. Silakan coba kembali.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Agenda gagal dihapus. Silakan coba kembali.'));
         }
     }
 
@@ -1353,7 +1353,7 @@ class pengelolaanAgenda extends Controller
         } catch (\Throwable $e) {
             DB::rollBack();
 
-            return redirect()->back()->with('gagal', 'Peminjaman gagal dihapus. Silakan coba kembali.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Peminjaman gagal dihapus. Silakan coba kembali.'));
         }
     }
 
@@ -1361,6 +1361,18 @@ class pengelolaanAgenda extends Controller
     // ================================================= Tambah agenda Baru =========================================================================
     public function kunciInputTambahAgenda(Request $request)
     {
+        $request->validate([
+            'kode_agenda' => 'required|string|max:8',
+            'nama_agenda' => 'required|string|max:255',
+            'tgl_mulai_agenda' => 'required|date_format:Y-m-d',
+            'tgl_selesai_agenda' => 'required|date_format:Y-m-d|after_or_equal:tgl_mulai_agenda',
+            'tipe_agenda' => 'required|in:kegiatan belajar mengajar,rapat,pts/pas',
+            'loop_agenda' => 'required|in:setiap hari,senin,selasa,rabu,kamis,jumat,sabtu,minggu',
+            'tipe_jam' => 'required|in:full day,spesifik',
+            'jam_mulai' => 'nullable|required_if:tipe_jam,spesifik|date_format:H:i',
+            'jam_selesai' => 'nullable|required_if:tipe_jam,spesifik|date_format:H:i|after:jam_mulai',
+        ]);
+
 
         $kode_referensi = null; // primary key unik kode 
         $unikKode = Str::random(2);
@@ -1403,6 +1415,11 @@ class pengelolaanAgenda extends Controller
 
     public function kunciTempBarangRuangTambahAgenda(Request $request)
     {
+        $request->validate([
+            'id_item_room' => 'required|string|max:12',
+            'qty_usage' => 'nullable|integer|min:0|max:2147483647',
+        ]);
+
 
         $itemcek = DB::table('items')
             ->where('id_item', $request->id_item_room)
@@ -1558,7 +1575,7 @@ class pengelolaanAgenda extends Controller
             $tipe_agenda = $dataAgenda[0]->tipe_agenda;
         } catch (\Throwable $th) {
             //throw $th;
-            return redirect()->back()->with('gagal', 'gagal memperbarui agenda!, pastikan formulir tidak kosong!');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'gagal memperbarui agenda!, pastikan formulir tidak kosong!'));
         }
 
 
@@ -1682,7 +1699,7 @@ class pengelolaanAgenda extends Controller
             } catch (\Exception $e) {
                 DB::rollback();
                 // return response()->json(['error' => $e->getMessage()], 500);
-                return redirect()->back()->with('gagal', 'gagal memperbarui agenda!, pastikan formulir tidak kosong!');
+                return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'gagal memperbarui agenda!, pastikan formulir tidak kosong!'));
             }
         } else {
             // perulangan setiap hari tertentu misal hari senin agenda itu akan berulang setiap hari senin saja sampai waktu yg sudah d tentukan
@@ -1801,7 +1818,7 @@ class pengelolaanAgenda extends Controller
             } catch (\Exception $e) {
                 DB::rollback();
                 // return response()->json(['error' => $e->getMessage()], 500);
-                return redirect()->back()->with('gagal', 'gagal memperbarui agenda!, pastikan formulir tidak kosong!');
+                return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'gagal memperbarui agenda!, pastikan formulir tidak kosong!'));
             }
         }
     }

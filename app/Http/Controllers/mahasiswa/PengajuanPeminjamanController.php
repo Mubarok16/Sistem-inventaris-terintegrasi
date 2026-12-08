@@ -33,9 +33,21 @@ class PengajuanPeminjamanController extends Controller
     // proses pengajuan peminjaman
     public function PengajuanPeminjaman(Request $request)
     {
+        $request->validate([
+            'nama_kegiatan' => 'required|string|max:255',
+            'tgl_pinjam' => 'required|date_format:Y-m-d',
+            'tgl_kembali' => 'required|date_format:Y-m-d|after_or_equal:tgl_pinjam',
+            'lampiran_file' => 'required|file|mimes:pdf,docx|max:10240',
+            'jam_mulai' => 'nullable|required_with:jam_selesai|date_format:H:i',
+            'jam_selesai' => 'nullable|required_with:jam_mulai|date_format:H:i|after:jam_mulai',
+        ]);
+
         // mengambil data dari input request
         $nama_kegiatan = $request->input('nama_kegiatan');
-        $id_peminjam = $request->input('id_peminjam');
+        $id_peminjam = DB::table('peminjam')->where('id_user', Auth::user()->id_user)->value('no_identitas');
+        if (!$id_peminjam) {
+            return back()->with('form_failure', 'Data mahasiswa tidak ditemukan. Hubungi admin untuk memperbaiki akun Anda.');
+        }
         $tgl_pinjam = $request->input('tgl_pinjam');
         $tgl_kembali = $request->input('tgl_kembali');
         $lampiran_file = $request->file('lampiran_file');
@@ -81,6 +93,8 @@ class PengajuanPeminjamanController extends Controller
             $path = $request->file('lampiran_file')->store('lampiran_file', 'local');
 
             //menyimpan data peminjaman ke database
+            DB::beginTransaction();
+            $loanTransactionStarted = true;
             DB::table('peminjaman')->insert([
                 'kode_peminjaman' => $kode_peminjaman, // kode_peminjaman
                 'no_identitas' => $id_peminjam,
@@ -150,6 +164,11 @@ class PengajuanPeminjamanController extends Controller
             }
 
 
+            DB::commit();
+            $loanTransactionStarted = false;
+
+            // Kegagalan notifikasi tidak membatalkan peminjaman yang sudah tersimpan.
+            try {
             $user = DB::table('peminjam')->where('id_user', Auth::user()->id_user)->value('nama_peminjam');
 
 
@@ -176,16 +195,21 @@ class PengajuanPeminjamanController extends Controller
                     ->notify(new PengajuanPeminjaman($dataTelegram));
             }
 
+            } catch (\Throwable $notificationError) {
+                report($notificationError);
+            }
+
             // menghapus session cart setelah pengajuan peminjaman berhasil
             session()->forget('cart');
             session()->forget('cart_ruangan');
 
             // redirect ke halaman list peminjaman dengan pesan sukses
             return redirect()->route('mhs-list-peminjaman')->with('success', 'Berhasil mengajukan peminjaman!');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            if (!empty($loanTransactionStarted)) { DB::rollBack(); }
             // jika terjadi error, redirect kembali dengan pesan error
             // dd($e->getMessage());
-            return redirect()->back()->with('error', 'Gagal mengajukan peminjaman: ' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Gagal mengajukan peminjaman'));
         }
     }
 }

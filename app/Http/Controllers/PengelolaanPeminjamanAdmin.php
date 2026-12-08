@@ -98,7 +98,9 @@ class PengelolaanPeminjamanAdmin extends Controller
     function persetujuan(Request $request)
     {
         $request->validate([
-            'kode_peminjaman' => 'string',
+            'kode_peminjaman' => 'required|string|max:12|exists:peminjaman,kode_peminjaman',
+            'aksi' => 'required|in:approve,reject',
+            'catatan' => 'nullable|string|max:5000',
         ]);
 
         // id admin yg approve
@@ -150,7 +152,7 @@ class PengelolaanPeminjamanAdmin extends Controller
                     'updated_at' => now(),
                 ]);
 
-            return redirect()->route('admin.pengajuan.peminjaman')->with('gagal', 'Status persetujuan berhasil diperbarui.');
+            return redirect()->route('admin.pengajuan.peminjaman')->with('success', 'Status persetujuan berhasil diperbarui.');
         }
     }
 

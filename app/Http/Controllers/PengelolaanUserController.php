@@ -245,10 +245,7 @@ class PengelolaanUserController extends Controller
                 count($dataSiapSimpan) . ' akun mahasiswa berhasil diimpor.'
             );
         } catch (\Throwable $e) {
-            return redirect()->back()->with(
-                'gagal',
-                'Import akun mahasiswa gagal. Pastikan format file mengikuti template. Detail: ' . $e->getMessage()
-            );
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Import akun mahasiswa gagal. Pastikan format file mengikuti template.'));
         }
     }
 

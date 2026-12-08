@@ -67,7 +67,7 @@ class peminjamanRuanganController extends Controller
     {
         // mengambil id_room dan tgl chosed
         $request->validate([
-            'id_room' => 'required',
+            'id_room' => 'required|string|max:12|exists:rooms,id_room',
         ]);
 
         // mengambil nama ruangan berdasarkan id yg diinput

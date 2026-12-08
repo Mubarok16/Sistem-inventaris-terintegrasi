@@ -14,6 +14,16 @@ class PengadaanBarangController extends Controller
     // menerima data pengajuan pengadaan barang dari form
     public function pengajuanPengadaanBarang(Request $request)
     {
+        $request->validate([
+            'nomor_surat' => 'required|string|max:100|unique:pengadaan_barang,id_pengadaan',
+            'tahun_akademik' => 'required|digits:4',
+            'tahun_akademiksatu' => 'required|digits:4',
+            'keperluan_prodi' => 'required|string|max:255',
+            'nama_item' => 'required|string|max:255',
+            'merk' => 'required|string|max:20',
+            'qty' => 'required|integer|min:1|max:2147483647',
+        ]);
+
         // dd($request->all());
 
         try {
@@ -36,7 +46,7 @@ class PengadaanBarangController extends Controller
             return back()->with('success', 'Surat pengadaan berhasil disimpan!');
         } catch (\Exception $e) {
             // Jika gagal
-            return back()->with('gagal', 'Gagal menyimpan surat: patikan nomor surat tidak unik. ' . $e->getMessage());
+            return back()->with('form_failure', \App\Support\FormFailure::message($e, 'Gagal menyimpan surat: patikan nomor surat tidak unik.'));
         }
     }
 
@@ -210,10 +220,29 @@ class PengadaanBarangController extends Controller
             abort(403, 'Unauthorized');
         }
 
+        $request->validate([
+            'nama_item' => 'required|string|max:25',
+            'merk_model' => 'required|string|max:25',
+            'ruangan' => 'required|array|min:1',
+            'ruangan.*' => 'required|string|max:12|exists:rooms,id_room',
+            'qty' => 'required|array',
+            'qty.*' => 'required|integer|min:1|max:2147483647',
+            'kondisi' => 'required|array',
+            'kondisi.*' => 'required|in:Baik,Rusak',
+        ]);
+        if (array_keys($request->ruangan) !== array_keys($request->qty) || array_keys($request->ruangan) !== array_keys($request->kondisi)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['ruangan' => 'Lengkapi jumlah dan kondisi barang untuk setiap ruangan.']);
+        }
         $id_pengadaan = base64_decode($id);
 
         // Ambil data pengadaan untuk referensi (misal nama barang, kategori, dll)
         $pengadaan = DB::table('pengadaan_barang')->where('id_pengadaan', $id_pengadaan)->first();
+        if (!$pengadaan || $pengadaan->status_pengadaan === 'selesai') {
+            return back()->with('form_failure', 'Pengadaan tidak ditemukan atau sudah didistribusikan.');
+        }
+        if (array_sum($request->qty) !== (int) $pengadaan->qty_item) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['qty' => 'Total jumlah distribusi harus sama dengan jumlah barang pada pengadaan.']);
+        }
 
         // generate iditem
         $DataBarang = new \App\Models\DataBarang(); // instance untuk mengakses method model
@@ -270,10 +299,9 @@ class PengadaanBarangController extends Controller
             return redirect()->route('page_pengadaan_barang')->with('success', 'Distribusi berhasil!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route('page_pengadaan_barang')->with('gagal', 'Gagal menyimpan: ' . $e->getMessage());
+            return redirect()->route('page_pengadaan_barang')->with('form_failure', \App\Support\FormFailure::message($e, 'Gagal menyimpan'));
         }
 
-        dd($request->all());
     }
 
     // filter pengadaan

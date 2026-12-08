@@ -33,6 +33,16 @@ class PengelolaanBarang extends Controller
     // fungsi untuk mengedit informasi dasar barang
     public function editBarangInfoDasar(Request $request)
     {
+        $request->validate([
+            'id_item' => 'required|string|max:12|exists:items,id_item',
+            'nama_item' => 'required|string|max:25',
+            'merk_model' => 'required|string|max:25',
+            'kepemilikan_pengelolaan' => 'required|string|max:255',
+            'sumber_perolehan' => 'nullable|string|max:255',
+            'tahun_perolehan' => 'nullable|integer|min:1900|max:9999',
+            'gambar_item' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+        ]);
+
         // jika tidak ada gambar baru yang di upload, maka simpan perubahan data ruangan tanpa mengubah gambar
         if (!isset($request->gambar_item)) {
             // simapan perubahan data barang tanpa mengubah gambar
@@ -87,6 +97,11 @@ class PengelolaanBarang extends Controller
     // fungsi untuk mengedit kondisi barang
     public function editBarangKondisi(Request $request)
     {
+        $request->validate([
+            'id_item' => 'required|string|max:12|exists:items,id_item',
+            'kondisi' => 'sometimes|in:on,1,0',
+        ]);
+
         // dd($request->all());
         if (isset($request->kondisi)) {
             // kondisi diubah menjadi baik
@@ -114,6 +129,11 @@ class PengelolaanBarang extends Controller
     // fungsi untuk mengedit visibility barang
     public function editBarangVisibility(Request $request)
     {
+        $request->validate([
+            'id_item' => 'required|string|max:12|exists:items,id_item',
+            'visibility' => 'sometimes|in:on,1,0',
+        ]);
+
         // dd($request->all());
         if (isset($request->visibility)) {
 
@@ -154,7 +174,7 @@ class PengelolaanBarang extends Controller
         // dd($request->all());
         try {
             $request->validate([
-                'nama_tipe' => 'required',
+                'nama_tipe' => 'required|string|max:100',
             ]);
 
             //cek apakah nama tipe barang sudah ada
@@ -172,7 +192,7 @@ class PengelolaanBarang extends Controller
             ]);
             return redirect()->back()->with('success', 'Tipe barang berhasil ditambahkan.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat menambahkan tipe barang' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat menambahkan tipe barang'));
         }
     }
     // fungsi untuk mengedit tipe barang
@@ -181,7 +201,7 @@ class PengelolaanBarang extends Controller
         // dd($request->all());
         try {
             $request->validate([
-                'nama_tipe' => 'required',
+                'nama_tipe' => 'required|string|max:100',
             ]);
 
             if (\App\Models\TipeBarang::where('nama_tipe_item', $request->nama_tipe)->count() > 0) {
@@ -194,7 +214,7 @@ class PengelolaanBarang extends Controller
             // dd($id);
             return redirect()->back()->with('success', 'Tipe barang berhasil diubah.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat mengubah tipe barang' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat mengubah tipe barang'));
         }
     }
     // fungsi untuk menghapus tipe barang
@@ -204,7 +224,7 @@ class PengelolaanBarang extends Controller
             \App\Models\TipeBarang::where('id_tipe_item', $id)->delete();
             return redirect()->back()->with('success', 'Tipe barang berhasil dihapus.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat menghapus tipe barang' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat menghapus tipe barang'));
         }
     }
 
@@ -216,12 +236,14 @@ class PengelolaanBarang extends Controller
         // dd($request->all());/
         try {
             $request->validate([
-                'nama_item' => 'required',
-                'merek_model' => 'required',
-                'kondisi' => 'required',
-                'qty' => 'required|integer|min:1',
-                'tahun_perolehan' => 'required|integer',
-                'kepemilikan_pengelolaan' => 'required',
+                'nama_item' => 'required|string|max:25',
+                'merek_model' => 'required|string|max:25',
+                'tempat_menyimpan' => 'required|string|max:12|exists:rooms,id_room',
+                'kondisi' => 'required|in:Baik,Rusak',
+                'qty' => 'required|integer|min:1|max:2147483647',
+                'tahun_perolehan' => 'required|integer|min:1900|max:9999',
+                'sumber_perolehan' => 'nullable|string|max:255',
+                'kepemilikan_pengelolaan' => 'required|string|max:255',
                 'gambar_item' => 'required|image|mimes:jpeg,png,jpg|max:2048',
             ]);
 
@@ -263,7 +285,7 @@ class PengelolaanBarang extends Controller
             ]);
             return redirect()->back()->with('success', 'Barang berhasil ditambahkan.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat menambahkan barang' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat menambahkan barang'));
         }
     }
 
@@ -274,7 +296,7 @@ class PengelolaanBarang extends Controller
             \App\Models\DataBarang::where('id_item', $id)->delete();
             return redirect()->back()->with('success', 'Barang berhasil dihapus.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Barang tidak bisa di hapus karena masih ada transaksi yang masih terhubung');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Barang tidak bisa di hapus karena masih ada transaksi yang masih terhubung'));
         }
     }
 
