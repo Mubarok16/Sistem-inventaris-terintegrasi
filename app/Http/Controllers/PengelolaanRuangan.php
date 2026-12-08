@@ -38,7 +38,7 @@ class PengelolaanRuangan extends Controller
             ]);
             return redirect()->back()->with('success', 'Tipe ruangan berhasil ditambahkan.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat menambahkan tipe ruangan' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat menambahkan tipe ruangan'));
         }
     }
     // fungsi untuk edit tipe ruangan
@@ -47,7 +47,7 @@ class PengelolaanRuangan extends Controller
         // dd($request->all());
         try {
             $request->validate([
-                'nama_tipe' => 'required',
+                'nama_tipe' => 'required|string|max:100',
             ]);
 
             if (TipeRuangan::where('nama_tipe_room', $request->nama_tipe)->count() > 0) {
@@ -63,7 +63,7 @@ class PengelolaanRuangan extends Controller
 
             return redirect()->back()->with('success', 'Tipe ruangan berhasil di edit.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Terjadi kesalahan saat menambahkan tipe ruangan' . $e->getMessage());
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Terjadi kesalahan saat menambahkan tipe ruangan'));
         }
     }
     // fungsi untuk menghapus tipe ruangan
@@ -81,7 +81,7 @@ class PengelolaanRuangan extends Controller
 
             return redirect()->back()->with('success', 'Tipe berhasil dihapus!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'gagal menghapus tipe ruangan karena masih terkait ruangan');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'gagal menghapus tipe ruangan karena masih terkait ruangan'));
         }
     }
 
@@ -91,11 +91,11 @@ class PengelolaanRuangan extends Controller
         // dd($request->kepemilikan_pengelolaan);
         try {
             $request->validate([
-                'nama_room' => 'required',
-                'tipe' => 'required',
-                'kondisi' => 'required',
-                'gambar_room' => 'required',
-                'kepemilikan_pengelolaan' => 'required'
+                'nama_room' => 'required|string|max:255',
+                'tipe' => 'required|string|exists:tipe_rooms,id_tipe_room',
+                'kondisi' => 'required|in:Baik,Rusak',
+                'gambar_room' => 'required|image|mimes:jpeg,jpg,png,webp|max:5120',
+                'kepemilikan_pengelolaan' => 'required|string|max:255'
             ]);
 
             //cek apakah nama ruangan sudah ada
@@ -134,7 +134,7 @@ class PengelolaanRuangan extends Controller
 
             return redirect()->back()->with('success', 'Data Ruangan berhasil di tambahkan.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Data Ruangan gagal di tambahkan.');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Data Ruangan gagal di tambahkan.'));
         }
     }
     // fungsi untuk menghapus ruangan
@@ -169,7 +169,7 @@ class PengelolaanRuangan extends Controller
 
             return redirect()->back()->with('success', 'Ruangan berhasil dihapus!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'gagal menghapus ruangan karena masih terkait dengan transaksi');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'gagal menghapus ruangan karena masih terkait dengan transaksi'));
         }
     }
 
@@ -216,6 +216,14 @@ class PengelolaanRuangan extends Controller
     // fungsi untuk edit informasi dasar ruangan
     public function editRuanganInfoDasar(Request $request)
     {
+        $request->validate([
+            'id_room' => 'required|string|max:12|exists:rooms,id_room',
+            'nama_room' => 'required|string|max:255',
+            'tipe_room' => 'required|string|exists:tipe_rooms,id_tipe_room',
+            'kepemilikan_pengelolaan' => 'required|string|max:255',
+            'gambar_room' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+        ]);
+
         $DataRuang_lama = DataRuangan::where('nama_room', $request->nama_room)
             ->where('id_tipe_room', $request->tipe_room)
             ->whereNot('id_room', $request->id_room)
@@ -275,6 +283,11 @@ class PengelolaanRuangan extends Controller
     // fungsi untuk edit kondisi ruangan
     public function editRuanganKondisi(Request $request)
     {
+        $request->validate([
+            'id_room' => 'required|string|max:12|exists:rooms,id_room',
+            'kondisi' => 'sometimes|in:on,1,0',
+        ]);
+
         // dd($request->all());
 
         if (isset($request->kondisi)) {
@@ -302,6 +315,11 @@ class PengelolaanRuangan extends Controller
     // fungsi untuk edit visibility ruangan
     public function editRuanganVisibility(Request $request)
     {
+        $request->validate([
+            'id_room' => 'required|string|max:12|exists:rooms,id_room',
+            'visibility' => 'sometimes|in:on,1,0',
+        ]);
+
         // dd($request->all());
 
         if (isset($request->visibility)) {
@@ -340,6 +358,11 @@ class PengelolaanRuangan extends Controller
     // fungsi untuk memindahkan barang dari satu ruangan ke ruangan lain
     public function editRuanganPindahBarang(Request $request)
     {
+        $request->validate([
+            'id_item_room' => 'required|string|max:12|exists:items,id_item',
+            'id_room_sekarang' => 'required|string|max:12|exists:rooms,id_room',
+        ]);
+
         // dd($request->all());
 
         $id_item = $request->id_item_room;

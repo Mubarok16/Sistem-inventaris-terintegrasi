@@ -12,9 +12,11 @@ class HapusAkun extends Controller
     public function HapusAkunAdmin($id)
     {
 
-        $user = User::where('id_user', $id)->first();
-        DB::table('detail_staff')->where('id_user', $id)->delete();
-        $user->delete();
+        $user = User::where('id_user', $id)->firstOrFail();
+        DB::transaction(function () use ($id, $user) {
+            DB::table('detail_staff')->where('id_user', $id)->delete();
+            $user->delete();
+        });
 
         return redirect()->back()->with('success', 'Akun berhasil dihapus!');
     }
@@ -23,19 +25,21 @@ class HapusAkun extends Controller
     {
         try {
             $request->validate([
-                'no_identitas' => 'required|string',
+                'no_identitas' => 'required|string|max:12|exists:peminjam,no_identitas',
             ]);
 
             // dd($request->all());
 
             $peminjam = Peminjam::where('no_identitas', $request->no_identitas)->first();
             $user = User::where('id_user', $peminjam->id_user)->first();
-            $peminjam->delete();
-            $user->delete();
+            DB::transaction(function () use ($peminjam, $user) {
+                $peminjam->delete();
+                $user->delete();
+            });
 
             return redirect()->back()->with('success', 'Akun berhasil dihapus!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'akun ini masih terkait peminjaman');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'akun ini masih terkait peminjaman'));
         }
     }
 }

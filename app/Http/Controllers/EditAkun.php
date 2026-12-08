@@ -64,12 +64,13 @@ class EditAkun extends Controller
             $request->validate([
                 'nama' => 'required|string|max:100',
                 'username' => 'required|string|max:12',
-                'password' => 'max:12',
-                'role' => 'required|string',
+                'password' => 'nullable|string|max:12',
+                'role' => 'required|in:admin,pimpinan,kaprodi',
+                'status' => 'nullable|in:active,unactive',
                 // 'no_hp' => 'required'
             ]);
         }catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'kesalahan validasi input! ');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'kesalahan validasi input! '));
         }
         try {
 
@@ -144,7 +145,7 @@ class EditAkun extends Controller
 
             return redirect()->back()->with('success', 'Akun ' . $User->nama . ' berhasil diperbarui!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Akun gagal diperbarui!' . $e);
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Akun gagal diperbarui!'));
         }
     }
 
@@ -156,9 +157,10 @@ class EditAkun extends Controller
         try {
             $request->validate([
                 'nama_peminjam' => 'required|string|max:100',
-                'username' => 'required|string|max:50',
-                'password' => 'max:12',
-                'prodi' => 'required|string',
+                'username' => 'required|string|max:12',
+                'password' => 'nullable|string|max:12',
+                'prodi' => 'required|string|max:100',
+                'img_identitas' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             ]);
 
             // dd($request->all());
@@ -258,7 +260,7 @@ class EditAkun extends Controller
 
             return redirect()->back()->with('success', 'Akun ' . $request->nama_peminjam . ' berhasil diperbarui!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Akun gagal diperbarui!' . $e);
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Akun gagal diperbarui!'));
         }
     }
 }

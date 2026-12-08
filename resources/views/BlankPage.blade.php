@@ -41,6 +41,7 @@
 <div id="public-calendar" data-events-url="{{ route('agenda-publik.events') }}" aria-label="Kalender agenda publik"></div><div class="hint"><strong>Tips:</strong> klik tanggal untuk melihat agenda pada hari tersebut atau pilih agenda untuk membaca informasi jadwal, ruangan, dan sarana yang digunakan.</div></div></section>
 </main><div class="login-overlay" id="loginOverlay" aria-hidden="true"><button type="button" class="login-backdrop" id="loginBackdrop" aria-label="Tutup form login"></button><div class="login-dialog"><button type="button" class="login-close" id="loginClose" aria-label="Tutup">&times;</button><section class="login" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="login-inner"><div class="eyebrow">Fakultas Teknik · Universitas Wiralodra</div>
 <div class="form-card"><h3 id="loginTitle">Masuk ke SIPRA</h3><p class="sub">Login untuk mengakses fitur sesuai hak akses Anda.</p>
+@if(session('form_failure'))<div class="alert alert-danger" role="alert">{{ session('form_failure') }}</div>@endif
 @if ($errors->any())<div class="alert alert-danger py-2 px-3" role="alert" style="font-size:.8rem;border-radius:10px">@foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
 <form method="POST" action="{{ route('login') }}">@csrf
 <div class="mb-3"><label for="username" class="form-label">Username</label><input type="text" class="form-control" name="username" id="username" placeholder="Masukkan username" value="{{ old('username') }}" autocomplete="username" required></div>

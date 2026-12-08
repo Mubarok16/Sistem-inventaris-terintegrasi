@@ -17,9 +17,10 @@
 </head>
 <body><div class="shell">
 <header class="top"><div class="brand"><img src="{{ asset('images/logo_ft.png') }}" alt="Logo Fakultas Teknik UNWIR"><div><h2>SIPRA <span style="color:#64748b;font-weight:600">| UNWIR</span></h2><p>Sistem Informasi Sarana dan Prasarana</p></div></div><div class="public-pill">Pendaftaran mahasiswa</div></header>
-@if (session('success') || session('gagal') || $errors->any())
+@if (session('success') || session('gagal') || session('form_failure') || $errors->any())
 <div style="max-width:1120px;margin:0 auto 16px">
 @if(session('success'))<div class="alert alert-success mb-2" role="alert">{{ session('success') }}</div>@endif
+@if(session('form_failure'))<div class="alert alert-danger mb-2" role="alert">{{ session('form_failure') }}</div>@endif
 @if(session('gagal'))<div class="alert alert-danger mb-2" role="alert">{{ session('gagal') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger mb-2" role="alert"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 </div>

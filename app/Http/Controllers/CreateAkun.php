@@ -96,9 +96,9 @@ class CreateAkun extends Controller
             $request->validate([
                 'no_identitas' => 'required|string|regex:/^\\d{12}$/',
                 'nama_peminjam' => 'required|string|max:100',
-                'username' => 'required|string|max:50',
+                'username' => 'required|string|max:12',
                 'password' => 'required|string|max:12',
-                'img_identitas' => 'required|image|mimes:jpg,jpeg,png',
+                'img_identitas' => 'required|image|mimes:jpg,jpeg,png|max:5120',
             ]);
 
             // cek username sudah ada atau belum
@@ -116,6 +116,8 @@ class CreateAkun extends Controller
 
             // Simpan data ke database
             $id_user_acak = Str::random(12);
+            DB::beginTransaction();
+            $accountTransactionStarted = true;
             DB::table('users')->insert([
                 'id_user' => $id_user_acak,
                 'username' => $request->username,
@@ -138,9 +140,11 @@ class CreateAkun extends Controller
                 'updated_at' => now(),
             ]);
 
+            DB::commit();
             return redirect()->intended('/create-akun-peminjam')->with('success', 'Akun berhasil dibuat!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Akun gagal dibuat pastikan anda belum memiliki akun dan npm yang anda input sesuai!!');
+            if (!empty($accountTransactionStarted)) { DB::rollBack(); }
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Akun gagal dibuat pastikan anda belum memiliki akun dan npm yang anda input sesuai!!'));
             // dd('Error saat update:', $e->getMessage());
         }
     }
@@ -163,10 +167,10 @@ class CreateAkun extends Controller
             $request->validate([
                 'no_identitas' => 'required|string|regex:/^\\d{12}$/',
                 'nama_peminjam' => 'required|string|max:100',
-                'username' => 'required|string|max:50',
+                'username' => 'required|string|max:12',
                 'password' => 'required|string|max:12',
                 'img_identitas' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-                'status' => 'required',
+                'status' => 'required|in:active,unactive',
             ]);
 
             // cek username sudah ada atau belum
@@ -184,6 +188,8 @@ class CreateAkun extends Controller
 
             // Simpan data ke database
             $id_user_acak = Str::random(12);
+            DB::beginTransaction();
+            $accountTransactionStarted = true;
             DB::table('users')->insert([
                 'id_user' => $id_user_acak,
                 'username' => $request->username,
@@ -206,9 +212,11 @@ class CreateAkun extends Controller
                 'updated_at' => now(),
             ]);
 
+            DB::commit();
             return redirect()->back()->with('success', 'Akun ' . $request->nama . ' berhasil dibuat!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('gagal', 'Akun gagal dibuat!' . $e);
+            if (!empty($accountTransactionStarted)) { DB::rollBack(); }
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($e, 'Akun gagal dibuat!'));
             // dd('Error saat update:', $e->getMessage());
 
         }
@@ -233,25 +241,26 @@ class CreateAkun extends Controller
     // simpan akun admin
     public function SimpanAkunAdmin(Request $request)
     {
+        $request->validate(['nip' => 'required|string|max:12|unique:detail_staff,nip', 'role' => 'required|in:admin']);
         try {
             $request->validate([
-                'nip' => 'required|max:12',
+                'nip' => 'required|string|max:12',
                 'nama' => 'required|string|max:100',
-                'username' => 'required|string|max:50',
+                'username' => 'required|string|max:12',
                 'password' => 'required|string|max:12',
                 'role' => 'required|string',
-                'status' => 'string',
+                'status' => 'nullable|in:active,unactive',
             ]);
         } catch (\Throwable $th) {
-            return redirect()->back()->with('gagal', 'Gagal membuat akun admin! pastikan data yang anda input sudah benar');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'Gagal membuat akun admin! pastikan data yang anda input sudah benar'));
         }
         // $request->validate([
-        //     'nip' => 'required|max:12',
+        //     'nip' => 'required|string|max:12',
         //     'nama' => 'required|string|max:100',
-        //     'username' => 'required|string|max:50',
+        //     'username' => 'required|string|max:12',
         //     'password' => 'required|string|max:8',
         //     'role' => 'required|string',
-        //     'status' => 'string',
+        //     'status' => 'nullable|in:active,unactive',
         //     // 'no_hp' => 'integer'
         // ]);
         // dd($request->all());
@@ -271,6 +280,8 @@ class CreateAkun extends Controller
 
         try {
             //code...
+            DB::beginTransaction();
+            $accountTransactionStarted = true;
             User::create([
                 'id_user' => $id_user_acak,
                 // 'nama' => $request->nama,
@@ -294,10 +305,12 @@ class CreateAkun extends Controller
                 'updated_at' => now(),
                 // 'status' => $request->status,
             ]);
+            DB::commit();
             return redirect()->back()->with('success', 'Akun admin berhasil dibuat!');
         } catch (\Throwable $th) {
+            if (!empty($accountTransactionStarted)) { DB::rollBack(); }
             //throw $th;
-            return redirect()->back()->with('gagal', 'Gagal membuat akun admin!');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'Gagal membuat akun admin!'));
         }
     }
 
@@ -305,30 +318,31 @@ class CreateAkun extends Controller
     // simpan akun kaprodi
     public function SimpanAkunKaprodi(Request $request)
     {
+        $request->validate(['nip' => 'required|string|max:12|unique:detail_dosen,nidn', 'role' => 'required|in:kaprodi']);
         // dd($request->all());
 
         try {
             $request->validate([
-                'nip' => 'required|max:12',
+                'nip' => 'required|string|max:12',
                 'nama' => 'required|string|max:100',
-                'username' => 'required|string|max:50',
+                'username' => 'required|string|max:12',
                 'password' => 'required|string|max:12',
-                'jabatan' => 'required',
+                'jabatan' => 'required|string|exists:prodi,nama_prodi',
                 'role' => 'required|string',
-                'status' => 'string',
+                'status' => 'nullable|in:active,unactive',
             ]);
         } catch (\Throwable $th) {
-            return redirect()->back()->with('gagal', 'Gagal membuat akun kaprodi! pastikan data yang anda input sudah benar');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'Gagal membuat akun kaprodi! pastikan data yang anda input sudah benar'));
         }
 
         // $request->validate([
-        //     'nip' => 'required|max:12',
+        //     'nip' => 'required|string|max:12',
         //     'nama' => 'required|string|max:100',
-        //     'username' => 'required|string|max:50',
+        //     'username' => 'required|string|max:12',
         //     'password' => 'required|string|max:8',
-        //     'jabatan' => 'required',
+        //     'jabatan' => 'required|string|exists:prodi,nama_prodi',
         //     'role' => 'required|string',
-        //     'status' => 'string',
+        //     'status' => 'nullable|in:active,unactive',
         //     // 'no_hp' => 'integer'
         // ]);
         // dd($request->all());
@@ -347,6 +361,8 @@ class CreateAkun extends Controller
         try {
             //code...
             // dd($id_user_acak);
+            DB::beginTransaction();
+            $accountTransactionStarted = true;
             User::create([
                 'id_user' => $id_user_acak,
                 // 'nama' => $request->nama,
@@ -370,10 +386,12 @@ class CreateAkun extends Controller
                 'updated_at' => now(),
                 // 'status' => $request->status,
             ]);
+            DB::commit();
             return redirect()->back()->with('success', 'Akun kaprodi berhasil dibuat!');
         } catch (\Throwable $th) {
+            if (!empty($accountTransactionStarted)) { DB::rollBack(); }
             //throw $th;
-            return redirect()->back()->with('gagal', 'Gagal membuat akun kaprodi!');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'Gagal membuat akun kaprodi!'));
         }
     }
 
@@ -396,6 +414,10 @@ class CreateAkun extends Controller
     // tambah prodi
     public function tambahProdi(Request $request)
     {
+        $request->validate([
+            'nama_prodi' => 'required|string|max:100|unique:prodi,nama_prodi',
+        ]);
+
         // dd($request->all());
         try {
             DB::table('prodi')->insert([
@@ -405,7 +427,7 @@ class CreateAkun extends Controller
 
             return redirect()->back()->with('success', 'berhasi menambah data program studi');
         } catch (\Throwable $th) {
-            return redirect()->back()->with('gagal', 'gagal menambah data program studi');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'gagal menambah data program studi'));
         }
     }
 
@@ -419,7 +441,7 @@ class CreateAkun extends Controller
 
             return redirect()->back()->with('success', 'berhasi menghapus data program studi');
         } catch (\Throwable $th) {
-            return redirect()->back()->with('gagal', 'gagal menghapus data program studi');
+            return redirect()->back()->with('form_failure', \App\Support\FormFailure::message($th, 'gagal menghapus data program studi'));
         }
     }
 }

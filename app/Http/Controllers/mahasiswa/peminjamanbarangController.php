@@ -77,9 +77,13 @@ class peminjamanbarangController extends Controller
     {
         // mengambil id_item dan tgl chosed
         $request->validate([
-            'id_item' => 'required',
-            'qty_pinjam' => 'required',
+            'id_item' => 'required|string|max:12|exists:items,id_item',
+            'qty_pinjam' => 'required|regex:/^[0-9]+$/',
         ]);
+
+        // Normalisasi angka seperti 021 sebelum disimpan ke keranjang.
+        $request->merge(['qty_pinjam' => (int) $request->qty_pinjam]);
+        $request->validate(['qty_pinjam' => 'required|integer|min:1|max:2147483647']);
 
         // mengambil nama barang berdasarkan id yg diinput
         $dataBarangDb = DB::table('items')->where('id_item', $request->id_item)
@@ -87,6 +91,9 @@ class peminjamanbarangController extends Controller
             ->select('items.nama_item', 'items.qty_item', 'items.img_item', 'items.merek_model', 'rooms.nama_room')
             ->get();
 
+        if ($dataBarangDb->isEmpty()) {
+            return back()->with('form_failure', 'Barang tidak ditemukan atau sudah tidak tersedia.');
+        }
         // dd($dataBarangDb);
 
         // cek apakah session cart_barang sudah ada isinya atau tidak

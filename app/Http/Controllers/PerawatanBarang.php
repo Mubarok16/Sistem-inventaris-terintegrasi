@@ -64,6 +64,16 @@ class PerawatanBarang extends Controller
     // simpan data perawatan barang dan ruangan ke database
     public function kunciInputPerawatan(Request $request)
     {
+        $request->validate([
+            'nomor_surat' => 'required|string|max:100|unique:perawatan_barang,id_perawatan',
+            'tahun_akademik' => 'required|digits:4',
+            'tahun_akademiksatu' => 'required|digits:4',
+            'keperluan_prodi' => 'required|string|max:255',
+            'category' => 'required|in:barang,ruangan',
+            'id_item_room' => 'required|string|max:12',
+            'qty_usage' => 'nullable|required_if:category,barang|integer|min:0|max:2147483647',
+        ]);
+
         // dd($request->all());
 
         try {
@@ -71,6 +81,18 @@ class PerawatanBarang extends Controller
             // $keperluan_prodi = $request->keperluan_prodi;
             // dd($request->all());
 
+            return DB::transaction(function () use ($request) {
+            if ($request->category === 'barang') {
+                $aset = DB::table('items')->where('id_item', $request->id_item_room)->lockForUpdate()->first();
+                if (!$aset || (int) $request->qty_usage < 1 || (int) $request->qty_usage > (int) $aset->qty_item) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['qty_usage' => 'Barang tidak ditemukan atau jumlah perawatan melebihi stok tersedia. Masukkan minimal 1 unit.']);
+                }
+            } else {
+                $aset = DB::table('rooms')->where('id_room', $request->id_item_room)->lockForUpdate()->first();
+                if (!$aset) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['id_item_room' => 'Ruangan yang dipilih tidak ditemukan.']);
+                }
+            }
             DB::table('perawatan_barang')->insert([
                 'id_perawatan' => $request->nomor_surat,
                 'id_pemohon' => Auth::user()->id_user,
@@ -131,9 +153,10 @@ class PerawatanBarang extends Controller
                     ]);
                 return back()->with('success', 'Surat pengajuan perawatan berhasil disimpan!');
             }
+            });
         } catch (\Exception $e) {
             // Jika gagal
-            return back()->with('gagal', 'Gagal menyimpan surat: pastikan formulir, barang atau ruangan tidak boleh kosong! ' . $e->getMessage());
+            return back()->with('form_failure', \App\Support\FormFailure::message($e, 'Gagal menyimpan surat: pastikan formulir, barang atau ruangan tidak boleh kosong!'));
         }
     }
 
@@ -330,7 +353,7 @@ class PerawatanBarang extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
-            return back()->with('gagal', 'Gagal menyelesaikan perawatan: ' . $e->getMessage());
+            return back()->with('form_failure', \App\Support\FormFailure::message($e, 'Gagal menyelesaikan perawatan'));
         }
 
         return back()->with('succes', 'Perawatan selesai. Stok hanya diperbarui satu kali.');
