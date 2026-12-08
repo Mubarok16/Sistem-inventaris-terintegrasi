@@ -11,7 +11,8 @@ class AuthController extends Controller
 {
     public function showLoginForm()
     {
-        return view('BlankPage'); // retun menampilkan view login.blade.php
+        $adminWhatsAppLinks = \App\Support\AdminWhatsApp::publicLinks();
+        return view('BlankPage', compact('adminWhatsAppLinks'));
         // }
     }
 

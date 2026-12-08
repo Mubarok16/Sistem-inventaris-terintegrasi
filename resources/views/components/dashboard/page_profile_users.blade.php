@@ -145,6 +145,29 @@
                         </button>
                     </div>
                 </form>
+                @if ($dataUser->hak_akses === 'admin' && auth()->user()->hak_akses === 'admin' && auth()->id() === $dataUser->id_user)
+                    <form method="POST" action="{{ route('profile-admin.whatsapp') }}" class="p-8 space-y-4 border-t border-slate-100">
+                        @csrf
+                        <div class="flex items-center gap-3">
+                            <i class="fa-brands fa-whatsapp text-green-600 text-2xl" aria-hidden="true"></i>
+                            <h3 class="text-lg font-bold text-slate-900">Kontak WhatsApp Admin</h3>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="no_whatsapp" class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Nomor WhatsApp (opsional)</label>
+                            <input name="no_whatsapp" id="no_whatsapp" type="tel" inputmode="tel" maxlength="30" autocomplete="tel"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white text-sm font-medium transition-all"
+                                value="{{ old('no_whatsapp', $dataUser->no_whatsapp ?? '') }}" placeholder="Contoh: 08xxxxxxxxxx atau +628xxxxxxxxxx"
+                                aria-describedby="whatsapp-help" @error('no_whatsapp') aria-invalid="true" @enderror>
+                            @error('no_whatsapp')
+                                <p class="text-sm text-red-600" role="alert">{{ $message }}</p>
+                            @enderror
+                            <p id="whatsapp-help" class="text-sm text-slate-500">Nomor ini akan tersedia untuk publik melalui tombol Hubungi admin pada form login. Gunakan nomor layanan yang boleh dihubungi publik. Kosongkan untuk menyembunyikan kontak. ID Telegram tidak berubah.</p>
+                        </div>
+                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white px-4 py-3 rounded-xl! font-bold text-sm">
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan Nomor WhatsApp
+                        </button>
+                    </form>
+                @endif
             </div>
         @else
             {{-- edit peminjam atau mahasiswa --}}

@@ -30,6 +30,7 @@
 .login-close{padding:0!important;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1!important;font-family:Arial,sans-serif;font-weight:400}.login-close i,.login-close svg{display:block;margin:0!important;line-height:1}.login-close{top:14px;right:14px}
 @media(max-width:820px){html,body{height:auto;overflow:auto}.shell{height:auto;min-height:100dvh;overflow:visible}.layout{display:block;min-height:0}.calendar{height:auto;min-height:620px}.cal-body{overflow:visible}#public-calendar{height:540px;min-height:540px}#public-calendar .fc-view-harness{height:calc(100% - 42px)!important}.footer{margin-top:12px}}
 @media(max-height:700px) and (min-width:821px){.top{min-height:38px;margin-bottom:4px}.cal-head{padding:7px 14px}.cal-body{padding:5px 10px}.legend{margin-bottom:3px}.hint{padding:4px 7px;margin-top:3px}.footer{margin-top:2px}}
+.links .wa-contact,.links .wa-contacts summary{color:#dcfce7;font-weight:800;cursor:pointer}.wa-contacts summary{list-style-position:inside}.wa-options{display:flex;flex-direction:column;gap:8px;margin-top:8px}.wa-options a{color:#dcfce7}.wa-contact:focus-visible,.wa-contacts summary:focus-visible,.wa-options a:focus-visible{outline:2px solid #bbf7d0;outline-offset:3px;border-radius:3px}
 </style>
 </head>
 <body><div class="shell">
@@ -47,7 +48,23 @@
 <div class="mb-3"><label for="username" class="form-label">Username</label><input type="text" class="form-control" name="username" id="username" placeholder="Masukkan username" value="{{ old('username') }}" autocomplete="username" required></div>
 <div class="mb-3"><label for="password" class="form-label">Password</label><input type="password" class="form-control" name="password" id="password" placeholder="Masukkan password" autocomplete="current-password" required></div>
 <button class="btn login-btn w-100" type="submit">Masuk ke akun →</button></form>
-<div class="links"><a href="{{ url('/create-akun-peminjam') }}">Belum punya akun?</a><span>Butuh bantuan? Hubungi admin.</span></div></div>
+<div class="links">
+    <a href="{{ url('/create-akun-peminjam') }}">Belum punya akun?</a>
+    @if (count($adminWhatsAppLinks ?? []) === 1)
+        <a href="{{ $adminWhatsAppLinks[0] }}" target="_blank" rel="noopener noreferrer" class="wa-contact"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hubungi admin</a>
+    @elseif (count($adminWhatsAppLinks ?? []) > 1)
+        <details class="wa-contacts">
+            <summary><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Hubungi admin</summary>
+            <div class="wa-options">
+                @foreach ($adminWhatsAppLinks as $link)
+                    <a href="{{ $link }}" target="_blank" rel="noopener noreferrer">WhatsApp Admin {{ $loop->iteration }}</a>
+                @endforeach
+            </div>
+        </details>
+    @else
+        <span>Hubungi admin (kontak WA belum tersedia)</span>
+    @endif
+</div></div>
 <div class="privacy"><span aria-hidden="true">◈</span><span>Kalender ini dapat dilihat siapa saja. Informasi akun dan fitur pengelolaan tetap memerlukan login.</span></div>
 </div></section></div></div><footer class="footer"><span>© {{ date('Y') }} Fakultas Teknik · Universitas Wiralodra</span><span>SIPRA · Informasi agenda untuk publik</span></footer></div>
 <div class="modal fade agenda-modal" id="publicAgendaModal" tabindex="-1" aria-labelledby="publicAgendaModalTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-banner d-flex justify-content-between align-items-start gap-3"><div><div class="small mb-2" style="color:#bfdbfe;font-weight:800;letter-spacing:.12em;text-transform:uppercase">Detail agenda</div><h2 class="modal-title" id="publicAgendaModalTitle">Memuat agenda...</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body-custom" id="publicAgendaModalBody"><div class="text-center py-5 text-secondary">Memuat informasi agenda...</div></div></div></div></div>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\agendaBerlangsung;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminWhatsAppController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\PublicAgendaController;
 use App\Http\Controllers\CreateAkun;
@@ -328,6 +329,8 @@ Route::middleware(['auth', 'hak_akses:admin,pimpinan,kaprodi'])->group(function 
 
     // profile users
     Route::get('/dashboard/profile-users', [DashboardController::class, 'profile'])->name('profile-users');
+    Route::post('/dashboard/profile-users/whatsapp', [AdminWhatsAppController::class, 'update'])
+        ->middleware('hak_akses:admin')->name('profile-admin.whatsapp');
 });
 
 Route::middleware(['auth', 'hak_akses:mahasiswa'])->group(function () {
