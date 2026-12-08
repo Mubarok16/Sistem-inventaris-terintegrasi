@@ -87,8 +87,8 @@ return new class extends Migration
             $table->string('id_room', 12);
 
             // $table->string('id_tipe_item', 12);
-            $table->string('nama_item', 12);
-            $table->string('merek_model', 12);
+            $table->string('nama_item', 25);
+            $table->string('merek_model', 25);
             $table->integer('qty_item');
             $table->string('kondisi_item', 12);
             $table->text('img_item');
