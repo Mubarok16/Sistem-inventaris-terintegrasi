@@ -71,3 +71,22 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 - Konfirmasi selesai perawatan dilindungi transaksi dan tidak menambah stok lebih dari satu kali.
 
 Setelah deploy, jalankan `php artisan migrate`, `php artisan storage:link`, dan `php artisan optimize:clear`. Uji dahulu pada salinan database sebelum menerapkan ke produksi.
+
+## SIPRA — instalasi Laragon (branch server-sendiri)
+
+Gunakan PHP 8.2 atau lebih baru sesuai composer.lock, Composer, Node.js dan PostgreSQL lokal (aktifkan ekstensi pdo_pgsql). Buat database `sipra` terlebih dahulu. Arahkan virtual host `sipra.test` ke direktori `public` Laravel, bukan root repository.
+
+```bat
+copy .env.example .env
+composer install
+php artisan key:generate
+npm install
+npm run build
+php artisan optimize:clear
+php artisan storage:link
+php artisan migrate
+```
+
+Sesuaikan APP_URL, DB_USERNAME dan DB_PASSWORD pada .env sebelum migrasi. Jangan menimpa .env atau mengganti APP_KEY pada instalasi yang sudah ada. Jika memulihkan backup PostgreSQL, restore terlebih dahulu lalu jalankan migrasi yang masih tertunda; jangan gunakan migrate:fresh. Gambar berada di storage/app/public, lampiran peminjaman di storage/app/private. Salin file lama dari penyimpanan cloud dengan path relatif yang sama. Tidak diperlukan kredensial AWS untuk disk lokal. Jangan menyalin token Telegram produksi ke lingkungan pengujian. Webhook Telegram memerlukan HTTPS publik. Untuk server yang dapat diakses publik gunakan APP_DEBUG=false dan konfigurasi HTTPS.
+
+Uji upload gambar, akses URL /storage dan unduh lampiran setelah instalasi. Jangan commit .env atau data pengguna.

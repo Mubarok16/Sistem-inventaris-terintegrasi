@@ -635,11 +635,11 @@ class PengelolaanPeminjamanAdmin extends Controller
         $path = $peminjaman->lampiran_file;
 
         // Cek apakah filenya beneran ada atau tidak
-        if (!Storage::exists($path)) {
+        if (!Storage::disk('local')->exists($path)) {
             return redirect()->back()->with('gagal', 'berkas tidak ditemukan!');
         }
 
         // Jalankan perintah download otomatis
-        return Storage::download($path);
+        return Storage::disk('local')->download($path);
     }
 }
