@@ -24,7 +24,7 @@ return [
     | may even configure multiple disks for the same driver. Examples for
     | most supported storage drivers are configured here for reference.
     |
-    | Supported drivers: "local", "ftp", "sftp", "s3"
+    | Supported drivers for this branch: "local"
     |
     */
 
@@ -47,30 +47,6 @@ return [
             'throw' => true,
             'report' => false,
         ],
-        's3' => [
-            'driver' => 's3',
-            // Wajib mendahulukan AWS_KEY & AWS_SECRET bawaan Laravel Cloud
-            'key' => env('AWS_KEY', env('AWS_ACCESS_KEY_ID')),
-            'secret' => env('AWS_SECRET', env('AWS_SECRET_ACCESS_KEY')),
-
-            // Mengikuti nilai di dasbor Anda (AWS_DEFAULT_REGION=auto)
-            'region' => env('AWS_DEFAULT_REGION', 'auto'),
-
-            // Mengikuti nilai di dasbor Anda (AWS_BUCKET_NAME / AWS_BUCKET)
-            'bucket' => env('AWS_BUCKET_NAME', env('AWS_BUCKET')),
-
-            // Mengikuti nilai URL & Endpoint di dasbor Anda
-            'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-
-            // Wajib diset false sesuai data dasbor Anda
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => true,
-            'report' => false,
-        ],
-
-
-
     ],
 
     /*

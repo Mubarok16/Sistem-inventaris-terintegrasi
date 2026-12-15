@@ -78,7 +78,7 @@ Gunakan PHP 8.2 atau lebih baru sesuai composer.lock, Composer, Node.js dan Post
 
 ```bat
 copy .env.example .env
-composer install
+composer install --no-dev --prefer-dist
 php artisan key:generate
 npm install
 npm run build
@@ -90,3 +90,5 @@ php artisan migrate
 Sesuaikan APP_URL, DB_USERNAME dan DB_PASSWORD pada .env sebelum migrasi. Jangan menimpa .env atau mengganti APP_KEY pada instalasi yang sudah ada. Jika memulihkan backup PostgreSQL, restore terlebih dahulu lalu jalankan migrasi yang masih tertunda; jangan gunakan migrate:fresh. Gambar berada di storage/app/public, lampiran peminjaman di storage/app/private. Salin file lama dari penyimpanan cloud dengan path relatif yang sama. Tidak diperlukan kredensial AWS untuk disk lokal. Jangan menyalin token Telegram produksi ke lingkungan pengujian. Webhook Telegram memerlukan HTTPS publik. Untuk server yang dapat diakses publik gunakan APP_DEBUG=false dan konfigurasi HTTPS.
 
 Uji upload gambar, akses URL /storage dan unduh lampiran setelah instalasi. Jangan commit .env atau data pengguna.
+
+Dependency branch lokal: AWS Flysystem/S3, Telegram SDK, Sail, Pail dan Pint dihapus. Notifikasi dan webhook Telegram tetap menggunakan HTTP Client Laravel. Untuk pengembangan dan tes gunakan `composer install`; untuk server Laragon gunakan `composer install --no-dev --prefer-dist`. Jalankan `php artisan schedule:list` dan jadwalkan `php artisan schedule:run` setiap menit jika aplikasi memerlukan pembaruan status otomatis.
